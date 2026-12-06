@@ -111,3 +111,41 @@ stateDiagram-v2
 C-ээр олсон `new GumballMachine(1) → insertCoin → turnCrank` дарааллыг `regression_lastGumball_insertCoin_turnCrank_clearsCoin` нэртэй ердийн JUnit тест болгож нэмсэн. Хүлээгдсэн I3 төлөвийг `assertFalse(m.hasCoin())` гэж ил тод шалгасан.
 
 Засвараас өмнөх `results/mvn-test-regression-red.txt`: **19 тест**, Failures=1, Errors=0, `BUILD FAILURE`. Үндсэн `src/main` код энэ үед Starter commit-тэй ижил хэвээр байсан.
+
+## Хэсэг D2 — Алдааны засвар ба дахин шалгалт
+
+Хамгийн сүүлийн бохь гарах `turnCrank()`-ийн `else` салаанд `hasCoin = false;` оноолт дутсан. `state = SOLD_OUT`-оос өмнө зоосын төлөвийг цэвэрлэснээр I3 сэргэсэн. Үндсэн кодын өөрчлөлт зөвхөн D2 commit-д хийгдсэн.
+
+Засварын бодит diff:
+
+```diff
+diff --git a/src/main/java/mn/edu/must/sqat/GumballMachine.java b/src/main/java/mn/edu/must/sqat/GumballMachine.java
+index f43ac6d..40b9a17 100644
+--- a/src/main/java/mn/edu/must/sqat/GumballMachine.java
++++ b/src/main/java/mn/edu/must/sqat/GumballMachine.java
+@@ -64,6 +64,7 @@ public class GumballMachine {
+             hasCoin = false;
+             state = State.IDLE;
+         } else {
++            hasCoin = false;
+             state = State.SOLD_OUT;
+         }
+         return true;
+```
+
+- `results/checker-clean.txt`: CHECKER_TOTAL=4095, CHECKER_VIOLATIONS=0; `BUILD SUCCESS`.
+- `results/mvn-test-final.txt`: **20 тест**, Failures=0, Errors=0, Skipped=0, `BUILD SUCCESS`.
+
+**Баталгааны хүрээ:** 4095 дараалалд инвариантын зөрчил 0 байгаа нь зөвхөн 0/1/3 эхлэл, 4 тодорхой event, урт ≤5 гэсэн хязгаартай баталгаа юм. Илүү урт дараалал, өөр хэмжээтэй `refill`, `int` overflow, олон урсгалын зэрэгцээ хэрэглээ зэрэг зан төлөвийг энэ checker бүрэн хамраагүй. Тиймээс бүх боломжит орчинд систем алдаагүй гэсэн нотолгоо биш.
+
+## Дүгнэлт
+
+Mermaid FSM нь event, guard, ажиглагдах төлөв солигдох дүрмийг урьдчилан тодорхойлж тест зохиох үндэс болсон. Тус бүрдээ жижиг JUnit тест ашигласнаар 13 үндсэн шилжилт болон хоёр эхлэлийг системтэйгээр хамарсан. Гэхдээ шилжилтийн хамралт сайн байсан ч шилжилтийн эцсийн дотоод талбар бүрийг шалгаагүйгээс I3 зөрчигдөж байгааг B анзаараагүй. Ижил FSM дээр iterative-deepening checker 4095 богино дарааллыг гүйцэтгэж, хамгийн богино алдаатай дарааллыг хэвлэсэн. Үүнийг регресс тест болгон бэхжүүлснээр алдааг засахаас өмнө улаан, зассаны дараа ногоон байгааг шалгасан. Алдааг зассны дараах checker гүн 5 хүртэл зөрчилгүй байсан ч шалгасан эхлэл, event, гүнээр хязгаарлагдана. TLA+ зэрэг формал загвар шалгагч нь төлөв, шилжилт, инвариантуудыг загварын түвшинд тодорхойлж, илүү олон зам, fairness, liveness зэрэг чанарыг судлах боломжтой; харин Java checker нь бодит хэрэгжүүлэлтийг шууд ажиллуулснаараа ялгаатай. Иймээс загвараас тест гаргах болон инвариант шалгах хоёр арга бие биенээ нөхөж, дан ганц аргаас илүү найдвартай дүгнэлт өгсөн.
+
+## AI хэрэгслийн хэрэглээ
+
+ChatGPT-ийн тусламжтайгаар FSM-ийн Mermaid дүрслэл, transition тестийн хувилбар, бүх богино дарааллыг гүйцэтгэх Java checker болон тайлангийн бүтцийг бэлтгэсэн. Туршилтын тоо, counterexample, Maven PASS/FAIL зэрэг нотолгоо нь Debian дээр ажиллуулсан `results/` файлуудтай тааруулсан бодит үр дүн юм.
+
+## Нотолгооны файлууд
+
+`results/`: `environment.txt`, `mvn-test-B.txt`, `checker-bug.txt`, `mvn-test-regression-red.txt`, `checker-clean.txt`, `mvn-test-final.txt`. `docs/`: `fsm.md`, `transitions.md`, `fix-D2.diff`. `target/` нь Git-д ороогүй.
