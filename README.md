@@ -105,3 +105,9 @@ stateDiagram-v2
 - Нотолгоо: [`results/checker-bug.txt`](results/checker-bug.txt) — `BUILD FAILURE` (зөрчил олсон нь checker ажилласны нотолгоо).
 
 **Хамгийн богино гэдгийн үндэслэл:** шалгалт гүн 0, 1, 2, 3, 4, 5 гэсэн дарааллаар хийгдэж, зөрчил гарсан ч нийт хайлтыг дуусгасан. Анх олдсон хоёр event-ийн дараалалд `READY`-гаас `SOLD_OUT` руу шилжихэд зоосын төлөв үлдэж I3-ыг зөрчсөн. B-ийн T8 тест эцсийн state, үлдэгдэл, dispensed-ийг шалгасан боловч зоосын төлөвийг шалгаагүй тул үүнийг илрүүлээгүй.
+
+## Хэсэг D1 — Сөрөг жишээг регресс тест болгох
+
+C-ээр олсон `new GumballMachine(1) → insertCoin → turnCrank` дарааллыг `regression_lastGumball_insertCoin_turnCrank_clearsCoin` нэртэй ердийн JUnit тест болгож нэмсэн. Хүлээгдсэн I3 төлөвийг `assertFalse(m.hasCoin())` гэж ил тод шалгасан.
+
+Засвараас өмнөх `results/mvn-test-regression-red.txt`: **19 тест**, Failures=1, Errors=0, `BUILD FAILURE`. Үндсэн `src/main` код энэ үед Starter commit-тэй ижил хэвээр байсан.

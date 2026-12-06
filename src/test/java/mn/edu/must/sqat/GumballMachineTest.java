@@ -174,4 +174,15 @@ class GumballMachineTest {
         assertFalse(m.hasCoin());
         assertEquals(0, m.getDispensed());
     }
+
+    @Test void regression_lastGumball_insertCoin_turnCrank_clearsCoin() {
+        GumballMachine m = new GumballMachine(1);
+        assertTrue(m.insertCoin());
+        assertTrue(m.turnCrank());
+        assertEquals(SOLD_OUT, m.getState());
+        assertEquals(0, m.getGumballs());
+        assertEquals(1, m.getDispensed());
+        assertFalse(m.hasCoin(), "I3: SOLD_OUT cannot still have a coin");
+    }
+
 }
