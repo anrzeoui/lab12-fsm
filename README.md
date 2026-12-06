@@ -94,3 +94,14 @@ stateDiagram-v2
 `results/mvn-test-B.txt`: **18 тест**, Failures=0, Errors=0, Skipped=0, **BUILD SUCCESS**.
 
 Шилжилтийн тестүүд сонгосон event бүр дээр state, return, gumballs, dispensed зөв гарсныг харуулсан. Гэвч шилжилтийн 100% хамралт нь бүх төлөвийн дотоод талбар ба бүх дарааллын I1–I3 инвариантуудыг автоматаар батлахгүй.
+
+## Хэсэг C — Итератив гүн өсгөх model checker
+
+`ExplorerTest.allSequencesDepthZeroThroughFive_preserveInvariants` JUnit тест нь `insertCoin`, `ejectCoin`, `turnCrank`, `refill(2)` гэсэн 4 event-ийн урт 0–5 бүх дарааллыг эхлэлийн 0, 1, 3 бохьтой машинаас ажиллуулсан. Хоосон дарааллыг оруулж **3 × (1 + 4 + 16 + 64 + 256 + 1024) = 4095** тохиолдлыг тоолсон. Энэ нь exhaustive search боловч зөвхөн тогтоосон гүн, event багц, эхлэлд хүчинтэй.
+
+- Бодитоор шалгасан дараалал: **4095**
+- Инвариант зөрчсөн дараалал: **210**
+- Хамгийн богино сөрөг жишээ: `initial=1; sequence=[insertCoin, turnCrank]; invariant=I3: hasCoin <=> READY; finalState=SOLD_OUT; gumballs=0; hasCoin=true`
+- Нотолгоо: [`results/checker-bug.txt`](results/checker-bug.txt) — `BUILD FAILURE` (зөрчил олсон нь checker ажилласны нотолгоо).
+
+**Хамгийн богино гэдгийн үндэслэл:** шалгалт гүн 0, 1, 2, 3, 4, 5 гэсэн дарааллаар хийгдэж, зөрчил гарсан ч нийт хайлтыг дуусгасан. Анх олдсон хоёр event-ийн дараалалд `READY`-гаас `SOLD_OUT` руу шилжихэд зоосын төлөв үлдэж I3-ыг зөрчсөн. B-ийн T8 тест эцсийн state, үлдэгдэл, dispensed-ийг шалгасан боловч зоосын төлөвийг шалгаагүй тул үүнийг илрүүлээгүй.
