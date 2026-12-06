@@ -3,3 +3,6 @@ target/
 .vscode/
 .DS_Store
 *.class
+stages/
+scripts/
+__pycache__/
